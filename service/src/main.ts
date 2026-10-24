@@ -3,9 +3,10 @@ import './preload-env';
 import { TypeOrmQueryFailedFilter } from '@/common/filters/typeOrmQueryFailed.filter';
 import { TransformInterceptor } from '@/common/interceptors/transform.interceptor';
 import { CustomLoggerService } from '@/common/logger/custom-logger.service';
+import { configureApiPrefix } from '@/common/api-prefix';
 import { FastXmlMiddleware } from '@/common/middleware/fast-xml-middleware';
 import { RequestIdMiddleware } from '@/common/middleware/request-id.middleware';
-import { Logger, RequestMethod, ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as compression from 'compression';
@@ -206,10 +207,7 @@ async function bootstrap() {
     optionsSuccessStatus: 204,
   });
 
-  // app.enableCors();
-  app.setGlobalPrefix('/api', {
-    exclude: [{ path: '*', method: RequestMethod.GET }], // 排除GET请求的通配符路由
-  });
+  configureApiPrefix(app);
   app.useGlobalInterceptors(new TransformInterceptor()); // Re-enable TransformInterceptor
   app.useGlobalFilters(new TypeOrmQueryFailedFilter());
   app.useGlobalFilters(new AllExceptionsFilter()); // Re-enable AllExceptionsFilter
